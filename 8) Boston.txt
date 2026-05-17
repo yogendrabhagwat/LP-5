@@ -1,0 +1,112 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Input
+
+
+
+
+
+data = pd.read_csv("HousingData_1.csv")
+
+data.head()
+
+
+
+
+
+data = data.dropna()
+
+X = data.drop("MEDV",axis=1)
+
+y = data["MEDV"]
+
+
+
+
+
+
+sc = StandardScaler()
+
+X = sc.fit_transform(X)
+
+
+
+
+
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+
+
+
+
+model = Sequential()
+
+model.add(Input(shape=(13,)))
+
+model.add(Dense(128,activation='relu'))
+
+model.add(Dense(64,activation='relu'))
+
+model.add(Dense(1))
+
+
+
+
+
+model.compile(
+    optimizer='adam',
+    loss='mse',
+    metrics=['mae']
+)
+
+
+
+
+
+
+history = model.fit(
+    X_train,
+    y_train,
+    epochs=10,
+    batch_size=32,
+    validation_data=(X_test,y_test)
+)
+
+
+
+
+
+
+loss, mae = model.evaluate(
+    X_test,
+    y_test
+)
+
+print("Mean Absolute Error :", mae)
+
+
+
+
+
+
+
+plt.plot(history.history['mae'])
+
+plt.plot(history.history['val_mae'])
+
+plt.legend(['Train','Validation'])
+
+plt.title("MAE Graph")
+
+plt.show()
